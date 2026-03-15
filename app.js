@@ -76,23 +76,125 @@ const RECOMMENDATIONS = {
   "Utilities":           { card: "SBI Cashback",      bank: "SBI Card",   pct: "5%",   est: "Flat cashback on utility bill payments",          score: 9.1 },
 };
 
-// ---- Login ----
-document.getElementById("loginBtn").addEventListener("click", () => {
-  const u = document.getElementById("loginUser").value.trim();
-  const p = document.getElementById("loginPass").value.trim();
-  if (u === "admin" && p === "1234") {
-    document.getElementById("loginOverlay").classList.add("hidden");
-    initApp();
-  } else {
-    document.getElementById("loginError").textContent = "Invalid credentials. Try admin / 1234";
+// =============================================
+// AUTH SYSTEM (LOGIN + REGISTER)
+// =============================================
+
+// ---- LOGIN ----
+document.getElementById("loginBtn").addEventListener("click", async () => {
+
+  const email = document.getElementById("loginUser").value.trim();
+  const password = document.getElementById("loginPass").value.trim();
+
+  if (!email || !password) {
+    document.getElementById("loginError").textContent = "Please enter email and password";
+    return;
+  }
+
+  try {
+    const response = await fetch("http://localhost:5000/api/auth/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      // Save token
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+      // Hide login
+      document.getElementById("loginOverlay").classList.add("hidden");
+
+      // Clear fields
+      document.getElementById("loginUser").value = "";
+      document.getElementById("loginPass").value = "";
+      document.getElementById("loginError").textContent = "";
+
+      initApp();
+    } else {
+      document.getElementById("loginError").textContent = data.message;
+    }
+
+  } catch (error) {
+    console.error("Login error:", error);
+    document.getElementById("loginError").textContent = "Server not running!";
   }
 });
 
+
 // Allow Enter key
 document.getElementById("loginPass").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") document.getElementById("loginBtn").click();
+  if (e.key === "Enter") {
+    document.getElementById("loginBtn").click();
+  }
 });
 
+
+// ---- SHOW REGISTER FORM ----
+document.getElementById("showRegister").addEventListener("click", () => {
+  document.getElementById("registerBox").style.display = "block";
+});
+
+
+// ---- REGISTER ----
+document.getElementById("registerBtn").addEventListener("click", async () => {
+
+  const name = document.getElementById("regName").value.trim();
+  const email = document.getElementById("regEmail").value.trim();
+  const password = document.getElementById("regPass").value.trim();
+
+  if (!name || !email || !password) {
+    document.getElementById("registerMsg").textContent = "All fields are required";
+    return;
+  }
+
+  try {
+    const response = await fetch("http://localhost:5000/api/auth/register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ name, email, password })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      document.getElementById("registerMsg").style.color = "green";
+      document.getElementById("registerMsg").textContent = "Registration successful! Please login.";
+
+      // Clear register fields
+      document.getElementById("regName").value = "";
+      document.getElementById("regEmail").value = "";
+      document.getElementById("regPass").value = "";
+
+    } else {
+      document.getElementById("registerMsg").style.color = "red";
+      document.getElementById("registerMsg").textContent = data.message;
+    }
+
+  } catch (error) {
+    console.error("Register error:", error);
+    document.getElementById("registerMsg").textContent = "Server error";
+  }
+});
+
+
+// ---- LOGOUT ----
+document.getElementById("logoutBtn").addEventListener("click", () => {
+
+  localStorage.removeItem("token"); // remove token
+
+  document.getElementById("loginOverlay").classList.remove("hidden");
+
+  document.getElementById("loginUser").value = "";
+  document.getElementById("loginPass").value = "";
+  document.getElementById("loginError").textContent = "";
+});
 // ---- Nav ----
 function showSection(id) {
   document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
@@ -356,6 +458,21 @@ document.getElementById("rcBtn").addEventListener("click", () => {
 
 // ---- Init App ----
 function initApp() {
+  // Update user info from localStorage
+  const user = JSON.parse(localStorage.getItem("user"));
+  if (user) {
+    // Update sidebar
+    document.getElementById("userAvatar").textContent = user.name.split(' ').map(n => n[0]).join('').toUpperCase();
+    document.getElementById("userName").textContent = user.name;
+    // Update welcome
+    const firstName = user.name.split(' ')[0];
+    document.getElementById("welcomeHeading").textContent = `Good Morning, ${firstName} 👋`;
+    // Update settings
+    document.getElementById("profileName").value = user.name;
+    document.getElementById("profileEmail").value = user.email;
+    document.getElementById("profilePhone").value = user.phone || '';
+  }
+
   setDate();
   renderRecentTxns();
   renderAllTxns();
