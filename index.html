@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cardyze – Credit Optimization System</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="logo-area">
+      <div class="logo-icon">C</div>
+      <div>
+        <span class="logo-text">Cardyze</span>
+        <span class="logo-sub">Credit Intelligence</span>
+      </div>
+    </div>
+
+    <nav class="nav-menu">
+      <div class="nav-section-label">MAIN</div>
+      <a href="#" class="nav-item active" data-section="dashboard">
+        <span class="nav-icon">⊞</span> Dashboard
+      </a>
+      <a href="#" class="nav-item" data-section="cards">
+        <span class="nav-icon">▣</span> My Cards
+      </a>
+      <a href="#" class="nav-item" data-section="transactions">
+        <span class="nav-icon">↕</span> Transactions
+      </a>
+      <a href="#" class="nav-item" data-section="rewards">
+        <span class="nav-icon">◈</span> Rewards
+      </a>
+
+      <div class="nav-section-label" style="margin-top:24px;">ANALYTICS</div>
+      <a href="#" class="nav-item" data-section="recommend">
+        <span class="nav-icon">⊕</span> Recommend Card
+      </a>
+      <a href="#" class="nav-item" data-section="credit-health">
+        <span class="nav-icon">◎</span> Credit Health
+      </a>
+
+      <div class="nav-section-label" style="margin-top:24px;">ACCOUNT</div>
+      <a href="#" class="nav-item" data-section="settings">
+        <span class="nav-icon">⚙</span> Settings
+      </a>
+      <a href="#" class="nav-item logout-btn" id="logoutBtn">
+        <span class="nav-icon">⊗</span> Logout
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-avatar" id="userAvatar">NK</div>
+      <div>
+        <div class="user-name" id="userName">Nischaya K.</div>
+        <div class="user-role">Premium User</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content" id="mainContent">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger">☰</button>
+        <div class="page-title" id="pageTitle">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <input type="text" placeholder="Search transactions..." />
+          <span class="search-icon">⌕</span>
+        </div>
+        <div class="notif-btn" id="notifBtn">
+          <span>🔔</span>
+          <span class="notif-dot"></span>
+        </div>
+        <div class="topbar-date" id="topbarDate"></div>
+      </div>
+    </header>
+
+    <!-- SECTIONS -->
+
+    <!-- DASHBOARD SECTION -->
+    <section class="section active" id="sec-dashboard">
+      <div class="welcome-banner">
+        <div>
+          <div class="welcome-heading" id="welcomeHeading">Good Morning, Nischaya 👋</div>
+          <div class="welcome-sub">Here's your financial overview for today.</div>
+        </div>
+        <button class="btn btn-primary">+ Add Transaction</button>
+      </div>
+
+     
+      <!-- Stats Row -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Credit Limit</div>
+          <div class="stat-value">₹3,50,000</div>
+          <div class="stat-badge up">↑ 4 cards active</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Used Credit</div>
+          <div class="stat-value">₹84,200</div>
+          <div class="stat-badge warn">24% utilization</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Rewards Earned</div>
+          <div class="stat-value">₹6,480</div>
+          <div class="stat-badge up">↑ ₹320 this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Credit Score</div>
+          <div class="stat-value">762</div>
+          <div class="stat-badge up">↑ Excellent</div>
+        </div>
+      </div>
+
+      <!-- Chart + Quick Actions -->
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Monthly Spending</span>
+            <select class="dropdown-sm">
+              <option>Last 6 Months</option>
+              <option>Last 3 Months</option>
+            </select>
+          </div>
+          <canvas id="spendingChart" height="200"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Quick Actions</span>
+          </div>
+          <div class="quick-actions">
+            <button class="qa-btn" onclick="showSection('recommend')">
+              <span>🎯</span>
+              <span>Get Card Recommendation</span>
+            </button>
+            <button class="qa-btn" onclick="showSection('transactions')">
+              <span>📋</span>
+              <span>View Transactions</span>
+            </button>
+            <button class="qa-btn" onclick="showSection('credit-health')">
+              <span>📈</span>
+              <span>Check Credit Health</span>
+            </button>
+            <button class="qa-btn" onclick="showSection('rewards')">
+              <span>🏆</span>
+              <span>View Rewards</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="card mt-20">
+        <div class="card-header">
+          <span class="card-title">Recent Transactions</span>
+          <button class="btn btn-outline-sm" onclick="showSection('transactions')">View All</button>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Merchant</th>
+              <th>Category</th>
+              <th>Card Used</th>
+              <th>Amount</th>
+              <th>Reward</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="recentTxns"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MY CARDS SECTION -->
+    <section class="section" id="sec-cards">
+      <div class="section-header">
+        <h2>My Cards</h2>
+        <button class="btn btn-primary">+ Add New Card</button>
+      </div>
+
+      <div class="cards-grid" id="cardsGrid"></div>
+    </section>
+
+    <!-- TRANSACTIONS SECTION -->
+    <section class="section" id="sec-transactions">
+      <div class="section-header">
+        <h2>All Transactions</h2>
+        <div style="display:flex;gap:10px;">
+          <select class="dropdown-sm">
+            <option>All Cards</option>
+            <option>HDFC Regalia</option>
+            <option>SBI Cashback</option>
+            <option>Axis Flipkart</option>
+            <option>ICICI Amazon</option>
+          </select>
+          <button class="btn btn-primary">Export CSV</button>
+        </div>
+      </div>
+      <div class="card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Merchant</th>
+              <th>Category</th>
+              <th>Card Used</th>
+              <th>Amount</th>
+              <th>Reward Earned</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="allTxns"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- REWARDS SECTION -->
+    <section class="section" id="sec-rewards">
+      <div class="section-header">
+        <h2>Rewards Overview</h2>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Earned</div>
+          <div class="stat-value">₹6,480</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pending Redemption</div>
+          <div class="stat-value">₹1,200</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Best Performing Card</div>
+          <div class="stat-value" style="font-size:1.1rem;">HDFC Regalia</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Missed Rewards (Est.)</div>
+          <div class="stat-value" style="color:var(--warn);">₹840</div>
+        </div>
+      </div>
+
+      <div class="card mt-20">
+        <div class="card-header"><span class="card-title">Rewards by Card</span></div>
+        <canvas id="rewardsChart" height="180"></canvas>
+      </div>
+    </section>
+
+    <!-- RECOMMEND CARD SECTION -->
+    <section class="section" id="sec-recommend">
+      <div class="section-header">
+        <h2>Card Recommendation Engine</h2>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Enter Transaction Details</span></div>
+          <div class="form-group">
+            <label>Spending Category</label>
+            <select id="rcCategory" class="form-input">
+              <option value="">-- Select Category --</option>
+              <option>Groceries</option>
+              <option>Dining</option>
+              <option>Travel</option>
+              <option>Shopping Online</option>
+              <option>Fuel</option>
+              <option>Entertainment</option>
+              <option>Utilities</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Transaction Amount (₹)</label>
+            <input type="number" id="rcAmount" class="form-input" placeholder="e.g. 3500" />
+          </div>
+          <div class="form-group">
+            <label>Merchant Name (optional)</label>
+            <input type="text" id="rcMerchant" class="form-input" placeholder="e.g. Amazon, Swiggy" />
+          </div>
+          <button class="btn btn-primary btn-full" id="rcBtn">🎯 Get Best Card</button>
+        </div>
+
+        <div class="card" id="rcResult" style="display:none;">
+          <div class="card-header"><span class="card-title">Recommendation Result</span></div>
+          <div id="rcResultContent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREDIT HEALTH SECTION -->
+    <section class="section" id="sec-credit-health">
+      <div class="section-header">
+        <h2>Credit Health Monitor</h2>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Credit Score</div>
+          <div class="stat-value" style="color:var(--success);">762</div>
+          <div class="stat-badge up">Excellent</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Utilization Ratio</div>
+          <div class="stat-value">24%</div>
+          <div class="stat-badge up">Within Safe Zone</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">On-Time Payments</div>
+          <div class="stat-value">100%</div>
+          <div class="stat-badge up">Last 12 months</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Credit Lines</div>
+          <div class="stat-value">4</div>
+          <div class="stat-badge up">Balanced</div>
+        </div>
+      </div>
+
+      <div class="card mt-20">
+        <div class="card-header"><span class="card-title">Per-Card Utilization</span></div>
+        <div id="utilizationBars"></div>
+      </div>
+
+      <div class="card mt-20">
+        <div class="card-header"><span class="card-title">Score History</span></div>
+        <canvas id="scoreChart" height="180"></canvas>
+      </div>
+    </section>
+
+    <!-- SETTINGS SECTION -->
+    <section class="section" id="sec-settings">
+      <div class="section-header">
+        <h2>Account Settings</h2>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Profile Information</span></div>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" class="form-input" id="profileName" value="Nischaya Khadode" />
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" class="form-input" id="profileEmail" value="nischaya@example.com" />
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="text" class="form-input" id="profilePhone" value="+91 98765 43210" />
+          </div>
+          <button class="btn btn-primary">Save Changes</button>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Notification Preferences</span></div>
+          <div class="toggle-row">
+            <span>Email Alerts</span>
+            <label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span>SMS Notifications</span>
+            <label class="toggle"><input type="checkbox" /><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span>Reward Reminders</span>
+            <label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span>Payment Due Alerts</span>
+            <label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span>Credit Score Updates</span>
+            <label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- LOGIN OVERLAY -->
+  <div class="overlay" id="loginOverlay">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-icon big">C</div>
+      </div>
+      <h2 class="login-title">Cardyze</h2>
+      <p class="login-sub">Intelligent Credit Card Optimization System</p>
+      <div class="form-group">
+        <label>Username / Email</label>
+        <input type="text" class="form-input" id="loginUser" placeholder="Enter your email" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" class="form-input" id="loginPass" placeholder="••••••••" />
+      </div>
+      <div id="loginError" class="login-error"></div>
+      <button class="btn btn-primary btn-full" id="loginBtn">Login to Dashboard</button>
+      <p style="margin-top:10px;font-size:0.85rem;">
+  Don't have an account?
+  <span id="showRegister" style="color:blue;cursor:pointer;">Register</span>
+</p>
+<div id="registerBox" style="display:none;margin-top:15px;">
+  <input type="text" id="regName" placeholder="Full Name"><br><br>
+  <input type="email" id="regEmail" placeholder="Email"><br><br>
+  <input type="password" id="regPass" placeholder="Password"><br><br>
+  <button id="registerBtn">Register</button>
+  <p id="registerMsg" style="color:red;"></p>
+</div>
+      <p class="login-hint">Demo: <b>admin</b> / <b>1234</b></p>
+      <p class="login-credits">A Minor Project by Nischaya Khadode, Nitin Porwal & Neeraj Thakur<br>Medicaps University, Indore</p>
+    </div>
+  </div>
+ 
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
